@@ -1,7 +1,9 @@
-const CACHE = 'mood-v2';
+const CACHE = 'mood-v3';
 const ASSETS = [
   'index.html',
   'app.js',
+  'main.js',
+  'styles.css',
   'manifest.json',
   'assets/icon-192.png',
   'assets/icon-512.png'
