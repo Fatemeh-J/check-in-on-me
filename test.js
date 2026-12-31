@@ -10,7 +10,7 @@ global.localStorage = (() => {
 })();
 
 const {
-  getCheckIns, saveCheckIn,
+  getCheckIns, getEnergyLastSevenDays, saveCheckIn,
   getLoops, addLoop, archiveLoop, getActiveLoops,
   exportCSV
 } = require('./app.js');
@@ -41,6 +41,30 @@ test('multiple check-ins accumulate', () => {
   saveCheckIn({ mood: ['happy'] });
   saveCheckIn({ mood: ['sad'] });
   assert(getCheckIns().length === 2, 'should have 2 check-ins');
+});
+
+test('energy chart data covers seven days and averages recorded days', () => {
+  const today = new Date(2026, 9, 15, 12);
+  const checkins = [
+    { timestamp: new Date(2026, 9, 10, 9).toISOString(), energy: 'high' },
+    { timestamp: new Date(2026, 9, 10, 10).toISOString(), energy: 2 },
+    { timestamp: new Date(2026, 9, 15, 9).toISOString(), energy: 'exhausted' },
+    { timestamp: new Date(2026, 9, 8, 9).toISOString(), energy: 'medium' },
+    { timestamp: 'not-a-date', energy: 'high' }
+  ];
+
+  const { days, average } = getEnergyLastSevenDays(checkins, today);
+  assert(days.length === 7, 'should include seven calendar days');
+  assert(days[0].date.getDate() === 9 && days[6].date.getDate() === 15, 'should include today and six prior days');
+  assert(days[1].energy === 3 && days[1].checkInCount === 2, 'should average multiple check-ins for a day');
+  assert(days[6].energy === 1, 'should convert energy labels to the numeric scale');
+  assert(average === 2, 'should average daily levels and ignore missing days');
+});
+
+test('energy chart data has no average when no energy is recorded', () => {
+  const { days, average } = getEnergyLastSevenDays([], new Date(2026, 9, 15));
+  assert(days.every(day => day.energy === null), 'days without energy should remain empty');
+  assert(average === null, 'average should be empty when there is no energy data');
 });
 
 test('addLoop and archiveLoop', () => {

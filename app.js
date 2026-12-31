@@ -6,6 +6,48 @@
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   }
 
+  function getEnergyLastSevenDays(checkIns = getCheckIns(), today = new Date()) {
+    const energyLevels = { exhausted: 1, low: 2, medium: 3, high: 4 };
+    const toEnergyLevel = value => {
+      if (typeof value === 'string' && value.toLowerCase() in energyLevels) {
+        return energyLevels[value.toLowerCase()];
+      }
+
+      const level = Number(value);
+      return Number.isFinite(level) && level >= 1 && level <= 4 ? level : null;
+    };
+    const dayKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const dates = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(todayStart);
+      date.setDate(date.getDate() + index - 6);
+      return date;
+    });
+    const dailyValues = new Map(dates.map(date => [dayKey(date), []]));
+
+    checkIns.forEach(checkIn => {
+      const date = new Date(checkIn.timestamp);
+      const values = dailyValues.get(dayKey(date));
+      const level = toEnergyLevel(checkIn.energy);
+      if (values && level !== null) values.push(level);
+    });
+
+    const days = dates.map(date => {
+      const values = dailyValues.get(dayKey(date));
+      return {
+        date,
+        energy: values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null,
+        checkInCount: values.length
+      };
+    });
+    const recordedDays = days.filter(day => day.energy !== null);
+    const average = recordedDays.length
+      ? recordedDays.reduce((sum, day) => sum + day.energy, 0) / recordedDays.length
+      : null;
+
+    return { days, average };
+  }
+
   function saveCheckIn(data) {
     const checkins = getCheckIns();
     data.timestamp = new Date().toISOString();
@@ -90,7 +132,7 @@
 
   const api = {
     STORAGE_KEY, LOOPS_KEY,
-    getCheckIns, saveCheckIn,
+    getCheckIns, getEnergyLastSevenDays, saveCheckIn,
     getLoops, saveLoops, addLoop, archiveLoop, getActiveLoops,
     isFirstCheckInToday, shouldShowWorkSection,
     exportCSV
