@@ -1,4 +1,4 @@
-const CACHE = 'mood-v3';
+const CACHE = 'mood-v4';
 const ASSETS = [
   'index.html',
   'app.js',

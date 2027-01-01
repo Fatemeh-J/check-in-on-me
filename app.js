@@ -14,7 +14,7 @@
       }
 
       const level = Number(value);
-      return Number.isFinite(level) && level >= 1 && level <= 4 ? level : null;
+      return Number.isInteger(level) && level >= 1 && level <= 5 ? level : null;
     };
     const dayKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());

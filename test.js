@@ -46,9 +46,11 @@ test('multiple check-ins accumulate', () => {
 test('energy chart data covers seven days and averages recorded days', () => {
   const today = new Date(2026, 9, 15, 12);
   const checkins = [
-    { timestamp: new Date(2026, 9, 10, 9).toISOString(), energy: 'high' },
+    { timestamp: new Date(2026, 9, 10, 9).toISOString(), energy: 5 },
     { timestamp: new Date(2026, 9, 10, 10).toISOString(), energy: 2 },
-    { timestamp: new Date(2026, 9, 15, 9).toISOString(), energy: 'exhausted' },
+    { timestamp: new Date(2026, 9, 15, 9).toISOString(), energy: 5 },
+    { timestamp: new Date(2026, 9, 15, 10).toISOString(), energy: 6 },
+    { timestamp: new Date(2026, 9, 15, 11).toISOString(), energy: 4.5 },
     { timestamp: new Date(2026, 9, 8, 9).toISOString(), energy: 'medium' },
     { timestamp: 'not-a-date', energy: 'high' }
   ];
@@ -56,9 +58,9 @@ test('energy chart data covers seven days and averages recorded days', () => {
   const { days, average } = getEnergyLastSevenDays(checkins, today);
   assert(days.length === 7, 'should include seven calendar days');
   assert(days[0].date.getDate() === 9 && days[6].date.getDate() === 15, 'should include today and six prior days');
-  assert(days[1].energy === 3 && days[1].checkInCount === 2, 'should average multiple check-ins for a day');
-  assert(days[6].energy === 1, 'should convert energy labels to the numeric scale');
-  assert(average === 2, 'should average daily levels and ignore missing days');
+  assert(days[1].energy === 3.5 && days[1].checkInCount === 2, 'should average multiple check-ins for a day');
+  assert(days[6].energy === 5 && days[6].checkInCount === 1, 'should include level five and reject non-integer or out-of-range values');
+  assert(average === 4.25, 'should average daily levels and ignore missing days');
 });
 
 test('energy chart data has no average when no energy is recorded', () => {

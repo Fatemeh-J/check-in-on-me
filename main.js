@@ -20,7 +20,7 @@ function renderEnergyChart() {
   const averageLabel = document.getElementById('energy-average-label');
   const ns = 'http://www.w3.org/2000/svg';
   const chart = { left: 44, right: 350, top: 16, bottom: 176 };
-  const yFor = value => chart.bottom - ((value - 1) / 3) * (chart.bottom - chart.top);
+  const yFor = value => chart.bottom - ((value - 1) / 4) * (chart.bottom - chart.top);
   const xFor = index => chart.left + index * (chart.right - chart.left) / (days.length - 1);
   const makeElement = (name, attributes, text) => {
     const element = document.createElementNS(ns, name);
@@ -34,10 +34,10 @@ function renderEnergyChart() {
   svg.setAttribute('aria-label', 'Energy levels over the past seven days');
   svg.classList.toggle('hidden', !hasData);
   emptyMessage.classList.toggle('hidden', hasData);
-  averageLabel.textContent = average === null ? '' : `Average energy: ${average.toFixed(1)} / 4`;
+  averageLabel.textContent = average === null ? '' : `Average energy: ${average.toFixed(1)} / 5`;
   if (!hasData) return;
 
-  for (let level = 1; level <= 4; level++) {
+  for (let level = 1; level <= 5; level++) {
     const y = yFor(level);
     svg.append(
       makeElement('line', { x1: chart.left, y1: y, x2: chart.right, y2: y, stroke: '#D9E1DE', 'stroke-width': 1 }),
@@ -78,7 +78,7 @@ function renderEnergyChart() {
   });
   points.forEach(({ x, y, day }) => {
     const point = makeElement('circle', { cx: x, cy: y, r: 4, fill: '#6F98A0' });
-    point.append(makeElement('title', {}, `${day.date.toLocaleDateString()}: ${day.energy.toFixed(1)} / 4`));
+    point.append(makeElement('title', {}, `${day.date.toLocaleDateString()}: ${day.energy.toFixed(1)} / 5`));
     svg.append(point);
   });
   days.forEach((day, index) => {
